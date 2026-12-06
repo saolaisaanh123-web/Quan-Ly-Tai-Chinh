@@ -21,7 +21,8 @@ function upgrade(x,existing){
     const k=x.tx.find(t=>t.demo).date.slice(0,7)+'|*';if(x.budgets[k]===6000000)x.demoBudget=k;
   }
   if(!x.version){for(const c of ['Thưởng','Làm thêm','Khác'])if(!x.cats.includes(c))x.cats.push(c)}
-  x.version=2;x.setup??=existing;x.openings??={};x.audit??=[];x.started??=stamp();x.backupDays??=7;
+  if(x.version!==3 && hasSamples(x))x.setup=false;
+  x.version=3;x.setup??=existing;x.openings??={};x.audit??=[];x.started??=stamp();x.backupDays??=7;
   for(const w of x.wallets)if(!Object.hasOwn(x.openings,w))Object.defineProperty(x.openings,w,{value:{openingBalance:0,date:today},enumerable:true,writable:true,configurable:true});
   for(const t of x.tx){t.id ||= crypto.randomUUID();t.createdAt ||=stamp();t.updatedAt ||=t.createdAt}
   return x;
@@ -83,13 +84,24 @@ async function startBook(){
     navigator.storage?.persist?.().then(v=>{protectedData=v;if(page===7)render()}).catch(()=>{});
   }catch{app.textContent='Không thể mở sổ. Kiểm tra quyền lưu trữ của trình duyệt rồi tải lại trang.';document.querySelector('header').inert=true}
 }
+function hasSamples(book){
+  return Boolean(book.demoBudget||['tx','goals','bills'].some(k=>book[k].some(item=>item.demo)));
+}
+function removeSamples(){
+  for(const k of ['tx','goals','bills'])db[k]=db[k].filter(item=>!item.demo);
+  if(db.demoBudget)delete db.budgets[db.demoBudget];
+  delete db.demoBudget;
+}
 function openingForm(){
+  const samples=hasSamples(db);
+
   const fields=db.wallets.map((w,i)=>amountField(esc(w),'w'+i)).join('')+field('Thêm ví (tùy chọn)','newWallet','<@ maxlength="80">')+amountField('Số dư ví mới','newBalance');
-  form('Chào bạn! Hãy nhập số tiền bạn đang có',fields,d=>{
+  form('Thiết lập sổ của tôi',(samples?'<p>Khi lưu, sổ sẽ bỏ dữ liệu mẫu và giữ các giao dịch bạn tự ghi.</p>':'')+'<p>Nhập số dư ban đầu của từng ví. Sổ sẽ cộng thu và trừ chi đã ghi từ số tiền này.</p>'+fields,d=>{
     const amounts=db.wallets.map((w,i)=>Number(d['w'+i].replaceAll('.','')));
     const name=d.newWallet.trim(),extra=Number(d.newBalance.replaceAll('.',''));
     if(![...amounts,extra].every(n=>Number.isSafeInteger(n)&&n>=0)||(!name&&extra)||(name&&db.wallets.includes(name))){notify('Kiểm tra lại tên ví và số dư.');return false}
     if(db.setup&&!confirm('Lưu thay đổi số dư ban đầu cho các ví?'))return false;
+    if(samples)removeSamples();
     if(name){db.wallets.push(name);amounts.push(extra)}
     db.openings=Object.fromEntries(db.wallets.map((w,i)=>[w,{openingBalance:amounts[i],date:today}]));db.setup=true;
   },'Lưu số dư ban đầu');
@@ -145,7 +157,7 @@ function editEntry(i){
   form('Sửa giao dịch',amountField()+sel('Ví','wallet',db.wallets)+(transfer?sel('Ví đến','to',db.wallets):sel('Loại','type',['Thu','Chi'])+sel('Danh mục','cat',[...new Set([...db.cats,t.cat])]))+dateField()+field('Ghi chú','note','<@ maxlength="160">'),d=>{
     const updated={...t,...d,salary:d.type==='Thu'&&d.cat==='Lương'};
     if(transfer&&updated.wallet===updated.to){notify('Chọn hai ví khác nhau');return false}
-    if(!allowEntry(updated,t)||!confirm('Lưu thay đổi giao dịch?'))return false;Object.assign(t,updated);
+    if(!allowEntry(updated,t)||!confirm('Lưu thay đổi giao dịch?'))return false;Object.assign(t,updated,{demo:false});
   });
   for(const input of formArea.querySelector('form').elements)if(input.name)input.value=input.name==='amount'?fmt(t.amount):t[input.name]||'';
 }
