@@ -1,58 +1,47 @@
 # Soft Red Finance
 
-Mở **index.html** bằng Chrome, Edge hoặc Firefox. HTML, CSS, JavaScript và biểu đồ SVG chạy trực tiếp từ thư mục. Dữ liệu nằm trong IndexedDB của trình duyệt đang dùng. Trong Cài đặt, dùng Sao lưu JSON trước khi đổi máy hoặc di chuyển thư mục.
+Mở **index.html** từ cùng thư mục với css/, js/ và assets/. Website dùng HTML, CSS và JavaScript thuần, biểu đồ SVG và IndexedDB. Lần đầu mở, nhập số dư gốc của từng ví hoặc chọn **Bỏ qua và để 0**. Trang Tổng quan bắt đầu từ số tiền bạn nhập. Mọi giao dịch, hạn mức, mục tiêu, hóa đơn và lịch thu chi đều do bạn tạo.
 
-## Sử dụng
+## Quản lý sổ
 
-- Nhấn **＋ Thêm giao dịch**, nhập tiền và lưu. Ngày, ví, loại Chi và danh mục đầu tiên đã được chọn sẵn.
-- Giao dịch có lịch, danh sách và bộ lọc. Dùng menu cạnh đường dẫn trên điện thoại để vào Ví, Ngân sách, Hóa đơn và Cài đặt.
-- Chuyển ví điều chỉnh số dư hai ví. Tổng kết tính thu và chi theo kỳ. Hóa đơn lặp hằng tháng khi ghi nhận thanh toán.
-- Mục tiêu ghi nhận các lần nạp để ước tính ngày đạt theo tốc độ trung bình. Ngân sách có hạn mức chung và theo danh mục.
-- Cài đặt quản lý danh mục, màu giao diện, ký hiệu tiền đồng và ngày bắt đầu tháng. CSV dùng để nối thêm giao dịch, JSON khôi phục toàn bộ sổ. Có thể xóa số liệu minh họa.
+| Màn hình | Thao tác |
+| --- | --- |
+| Tổng quan | Theo dõi số dư, thu chi hôm nay, giao dịch gần đây. Chọn **Sửa số dư ban đầu** để điều chỉnh số gốc. |
+| Giao dịch | Chọn Thu hoặc Chi, nhập số tiền, ví, danh mục, ngày và ghi chú. Sửa hoặc xóa từng dòng. Lọc theo ngày, ví, danh mục hoặc ghi chú. Có lịch và sao kê theo khoảng ngày. |
+| Ví của tôi | Thêm ví, đặt số dư gốc, đổi tên, chuyển tiền hoặc xóa ví. Đổi tên cập nhật các giao dịch và lịch liên kết. Ví còn giao dịch, số dư gốc hoặc lịch liên kết được giữ lại. Sổ cần ít nhất một ví. |
+| Ngân sách | Đặt hạn mức theo tháng và danh mục. Trong **Các hạn mức đã đặt**, sửa hoặc xóa cả hạn mức của tháng khác. Thanh tiến độ có lời nhắc từ 80%. |
+| Tổng kết | Chọn ngày, tuần, tháng hoặc năm để xem biến động số dư, so sánh kỳ trước, cơ cấu chi và giao dịch lớn. Chọn tháng để xem thu nhập và tiền lương. |
+| Mục tiêu | Tạo mục tiêu, nạp thêm, rút bớt hoặc sửa tên, số cần đạt và số đã có. Có thể xóa mục tiêu. Tiền tích lũy được theo dõi riêng với số dư ví. |
+| Hóa đơn | Thêm, sửa tên, tiền và ngày đến hạn. Ghi nhận thanh toán tạo khoản chi; bạn có thể dừng, tiếp tục hoặc xóa lịch. |
+| Giao dịch định kỳ | Đánh dấu **Lặp lại hằng tháng** khi tạo giao dịch. Trong Hóa đơn, sửa số tiền và ngày kỳ tới, dừng, tiếp tục hoặc xóa lịch. Lịch đang hoạt động ghi bù khi mở sổ. |
+| Cài đặt | Đổi chế độ sáng/tối, ký hiệu tiền và ngày bắt đầu tháng. Thêm, đổi tên, xóa danh mục. Xem nhật ký thay đổi và xem thử năm sticker. |
 
-## Tham khảo tính năng
+**Nhận lương.** Thiết lập số tiền dự kiến, ngày nhận và ví trong Cài đặt, hoặc nhập trực tiếp bằng nút **Nhận lương**. Nhắc lương chỉ ghi tiền sau khi bạn xác nhận. Bạn có thể sửa hay xóa thiết lập hoặc bỏ qua một tháng.
 
-- Ngân sách theo danh mục giúp biết còn bao nhiêu trước khi chi. [YNAB](https://www.ynab.com/)
-- Nhập giao dịch gắn với ví giúp theo dõi tiền mặt và tiền trong tài khoản. [Money Lover](https://moneylover.me/)
-- Biểu đồ theo kỳ và hóa đơn định kỳ giúp so sánh dòng tiền, theo dõi khoản sắp trả. [Wallet by BudgetBakers](https://budgetbakers.com/)
+**Cách tính.** Số dư ví bằng số gốc cộng thu và chuyển đến, trừ chi và chuyển đi. Chuyển ví giữ nguyên tổng. Sửa, xóa hoặc ghi bù giao dịch sẽ cập nhật số dư các ngày liên quan.
 
-## Hình ảnh
+## Sao lưu và đặt lại
 
-Bộ năm sticker WebP được tạo từ các ảnh tham chiếu trong cuộc trò chuyện. Chi tiết có thể khác ảnh gốc. Năm tệp WebP có sẵn được giữ nguyên nội dung và đổi tên theo ngữ cảnh. Để thay ảnh, chép tệp WebP vào assets/stickers/ và cập nhật js/stickers.js. Vào Cài đặt → Xem thử sticker để kiểm tra.
+Dữ liệu nằm trong trình duyệt và thiết bị này. Xóa dữ liệu duyệt web, dùng chế độ ẩn danh hoặc đổi máy có thể làm mất sổ. Trong Cài đặt, **Sao lưu JSON** tải toàn bộ sổ. Nhập JSON để khôi phục sau khi xem tóm tắt và xác nhận. CSV dùng để nối thêm giao dịch. Bạn có thể đặt chu kỳ nhắc sao lưu hoặc chọn tệp sao lưu tự động khi trình duyệt hỗ trợ.
 
-### Giao dịch định kỳ
+**Cài đặt → Đặt lại toàn bộ về 0** yêu cầu gõ chính xác **XOA**. Website bắt đầu tải bản JSON của sổ hiện tại trước khi đặt lại và mở màn hình thiết lập. Khi nâng cấp từ phiên bản cũ, nếu cần phân loại dữ liệu, hộp thoại cho chọn dọn các mục đã đánh dấu, đặt lại hoặc giữ nguyên. Các mục không rõ nguồn gốc được giữ để bạn xem và xóa riêng nếu muốn.
 
-Chọn tab Thu hoặc Chi và đánh dấu **Lặp lại hằng tháng**. Khi mở sổ, ứng dụng ghi các kỳ đã đến hạn. Lịch ngày 31 dùng ngày cuối tháng trong tháng ngắn và trở lại ngày 31 khi có thể. Vào **Hóa đơn → Giao dịch định kỳ** để xem kỳ tiếp theo hoặc dừng lịch.
+## Sticker và tham khảo
 
-## Bắt đầu dùng sổ thật
+Năm ảnh WebP nằm trong assets/stickers/. Thay ảnh tại đây hoặc cập nhật đường dẫn theo ngữ cảnh trong js/stickers.js. Ảnh giữ tỷ lệ và tắt hoạt ảnh khi thiết bị yêu cầu giảm chuyển động.
 
-Lần đầu, nhập số tiền hiện có cho từng ví, kể cả 0. Bạn có thể thêm một ví ở bước này hoặc vào Ví của tôi sau đó. Nút dùng dữ liệu mẫu là tùy chọn riêng. Trong Cài đặt, **Sửa số dư ban đầu** cho phép điều chỉnh sau khi xác nhận. Xóa dữ liệu mẫu giữ số dư gốc và mở lại biểu mẫu thiết lập.
-
-Số dư đến một ngày bằng số dư gốc cộng các khoản thu, trừ chi và cộng/trừ các khoản chuyển của ví đến ngày đó. Ngày thiết lập ghi nhận thời điểm nhập số gốc. Sổ dùng số gốc làm điểm xuất phát cả khi ghi bù. Trong Giao dịch, dùng **Sửa**, **Xóa** hoặc mở **Sao kê** phía dưới bộ lọc. Số dư chạy theo ngày, rồi đến thời điểm tạo. Bộ lọc khoảng ngày vẫn mang số dư từ trước ngày bắt đầu vào sao kê. Hôm nay và Tổng kết → Ngày hiển thị đầu ngày, thu, chi và cuối ngày. Các bản ghi gốc quyết định số dư; bảng theo ngày được tính lại khi thay đổi sổ.
-
-## Tiền lương
-
-Chọn **Nhận lương** để nhập tiền thực nhận. Trong Cài đặt → Thiết lập lương, nhập số dự kiến, ví và ngày nhận. Nếu tháng ngắn, ngày nhắc chuyển về cuối tháng. Khi đến hạn, chọn xác nhận và kiểm tra số tiền hoặc chọn **Tháng này không có**. Nhắc lương chỉ ghi tiền khi bạn xác nhận. Nếu đã có thu nhập lương cùng kỳ, sổ hỏi trước khi thêm khoản nữa. Tổng kết có bộ chọn tháng thu nhập.
-
-## Bảo vệ và khôi phục dữ liệu
-
-Dữ liệu nằm trong trình duyệt và thiết bị này. Xóa dữ liệu duyệt web, dùng chế độ ẩn danh hoặc đổi máy có thể làm mất sổ. Hãy sao lưu định kỳ. Khi nâng cấp, mở website ở cùng địa chỉ và trình duyệt đã dùng trước đây để sổ đọc localStorage cũ, ghi vào IndexedDB và giữ bản cũ dự phòng. Cài đặt hiển thị kết quả yêu cầu bảo vệ dữ liệu của trình duyệt và nhật ký thêm, sửa, xóa giao dịch.
-
-Chọn Sao lưu JSON để tải toàn bộ sổ. Nhắc sao lưu mặc định sau 7 ngày, có thể chọn 1 hoặc 30 ngày hay tắt. Nếu trình duyệt hỗ trợ chọn tệp ghi, chọn tệp sao lưu tự động để ghi lại khi lưu sổ. Trình duyệt có thể yêu cầu cấp lại quyền ở phiên sau. Khi nhập JSON, kiểm tra số ví, số giao dịch và khoảng ngày rồi xác nhận. Ứng dụng giữ bản sổ trước khi thay trong IndexedDB và tải thêm bản JSON. CSV dùng để nối thêm giao dịch.
+Quản lý hạn mức theo danh mục tham khảo [YNAB](https://www.ynab.com/). Nhập thu chi theo ví tham khảo [Money Lover](https://moneylover.me/). Báo cáo dòng tiền và theo dõi hóa đơn tham khảo [Wallet](https://budgetbakers.com/).
 
 ## Đã kiểm tra
 
-Kiểm tra bằng Chromium và hồ sơ trình duyệt thử nghiệm, qua máy chủ tệp tĩnh.
+Đã chạy kiểm tra trên Chromium với hồ sơ trình duyệt riêng, qua máy chủ tệp tĩnh.
 
-1. Thiết lập Tiền mặt 2.000.000 ₫ và Ngân hàng 3.000.000 ₫ cho tổng 5.000.000 ₫.
-2. Chi 150.000 ₫ cho số dư tiền mặt 1.850.000 ₫, tổng và đầu ngày kế tiếp 4.850.000 ₫.
-3. Nhận lương 15.000.000 ₫ cho số dư ngân hàng 18.000.000 ₫, tổng 19.850.000 ₫ và thông báo đúng số tiền.
-4. Nhắc lương xuất hiện đúng ngày cài đặt với số dư 4.850.000 ₫. Xác nhận mới ghi giao dịch và làm thẻ nhắc biến mất.
-5. Chuyển 500.000 ₫ giữa hai ví giữ tổng 19.850.000 ₫.
-6. Xóa khoản chi 150.000 ₫ hoàn lại tổng 20.000.000 ₫, nhật ký có sự kiện Xóa.
-7. Ghi bù chi 150.000 ₫ hôm qua cho số dư đầu hôm nay 4.850.000 ₫ và cuối hôm nay 19.850.000 ₫. Sửa số tiền rồi sửa lại cập nhật số dư tương ứng.
-8. Đóng trình duyệt, mở lại cùng hồ sơ và tải sổ thành công từ IndexedDB.
-9. Nâng cấp sổ localStorage có ba giao dịch thành công; khóa lưu trữ cũ vẫn còn.
-10. Xuất JSON, làm trống danh sách giao dịch trong sổ thử, khôi phục và đối chiếu số dư cùng toàn bộ giao dịch.
-11. Sau giao dịch chuyển ví, hàng cuối sao kê tổng hiển thị 19.850.000 ₫.
-12. Cả năm ảnh tải được trong Cài đặt. Kiểm tra ảnh chào, trạng thái trống, ngân sách, thông báo lưu và bốn mốc mục tiêu.
+1. Sổ mới mở màn hình thiết lập, ba ví có số dư gốc bằng 0, các danh sách tài chính và nhật ký đều trống.
+2. Rà soát mã ứng dụng và tài nguyên văn bản để kiểm tra các chuỗi số tiền cũ và nút nạp dữ liệu đã gỡ.
+3. Nhập lần lượt 2 triệu và 3 triệu cho hai ví được tổng 5 triệu. Sửa ví đầu thành 2,5 triệu cho tổng 5,5 triệu.
+4. Kiểm tra tạo, sửa và xóa ví, giao dịch, ngân sách, mục tiêu, hóa đơn, lịch định kỳ và danh mục; kiểm tra rút tiền mục tiêu và dừng lịch.
+5. Tám màn hình khi chưa có giao dịch hiển thị giá trị hữu hạn; biểu đồ thu chi và cơ cấu chi trả trạng thái trống.
+6. Xác nhận XOA tạo bản tải xuống chứa giao dịch trước khi đặt lại. Sau đó tổng tiền, giao dịch và nhật ký về 0.
+7. Kiểm tra cả ba lựa chọn nâng cấp và tải lại sau từng lựa chọn. Dọn theo dấu giữ giao dịch tự nhập và ngân sách chưa phân loại.
+8. Mở lại cùng hồ sơ sau khi đóng Chromium đọc được giao dịch và số dư từ IndexedDB. Khôi phục JSON tái lập đúng sổ.
+9. Năm ảnh sticker tải được. Đã kiểm tra ngữ cảnh trống, lời chào, ngân sách, thông báo lưu và các mốc tiết kiệm.

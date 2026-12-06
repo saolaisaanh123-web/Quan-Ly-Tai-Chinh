@@ -17,12 +17,9 @@ function validateBook(x){
   if(x.schedules&&!x.schedules.every(r=>validEntry(r.transaction)&&validDate(r.next)&&r.anchor>=1&&r.anchor<=31))throw Error('Lịch không hợp lệ');
 }
 function upgrade(x,existing){
-  if(!x.version && x.tx.some(t=>t.demo)){
-    const k=x.tx.find(t=>t.demo).date.slice(0,7)+'|*';if(x.budgets[k]===6000000)x.demoBudget=k;
-  }
   if(!x.version){for(const c of ['Thưởng','Làm thêm','Khác'])if(!x.cats.includes(c))x.cats.push(c)}
-  if(x.version!==3 && hasSamples(x))x.setup=false;
-  x.version=3;x.setup??=existing;x.openings??={};x.audit??=[];x.started??=stamp();x.backupDays??=7;
+  x.schedules??=[];
+  x.version=4;x.setup??=existing;x.openings??={};x.audit??=[];x.started??=stamp();x.backupDays??=7;
   for(const w of x.wallets)if(!Object.hasOwn(x.openings,w))Object.defineProperty(x.openings,w,{value:{openingBalance:0,date:today},enumerable:true,writable:true,configurable:true});
   for(const t of x.tx){t.id ||= crypto.randomUUID();t.createdAt ||=stamp();t.updatedAt ||=t.createdAt}
   return x;
@@ -74,42 +71,42 @@ async function startBook(){
     const store=storageDB.transaction('books').objectStore('books');
     const [stored,rev,handle,fileBackupAt]=await Promise.all(['current','revision','backupHandle','fileBackupAt'].map(k=>requestValue(store.get(k))));
     revision=rev||0;const legacy=stored?null:localStorage.getItem(key);
-    const book=stored||(legacy?JSON.parse(legacy):db);validateBook(book);db=upgrade(book,Boolean(stored||legacy));
+    const book=stored||(legacy?JSON.parse(legacy):db);validateBook(book);const review=book.pendingReview||((stored||legacy)&&book.version!==4&&(hasSamples(book)||Object.keys(book.budgets).length));db=upgrade(book,Boolean(stored||legacy));
     if(fileBackupAt&&(!db.lastBackup||fileBackupAt>db.lastBackup))db.lastBackup=fileBackupAt;
     previous=stored?structuredClone(db.tx):[];const calculated=dailyIndex();const mismatch=stored?.daily&&Object.entries(stored.daily).some(([d,v])=>calculated[d]?.opening!==v.opening||calculated[d]?.closing!==v.closing);
     if(handle&&await handle.queryPermission({mode:'readwrite'})==='granted')backupHandle=handle;
     if(mismatch)alert('Số dư theo ngày cần cập nhật. Sổ sẽ tính lại từ các giao dịch.');
-    runSchedules();if(!await save())return;
-    render();if(!db.setup)openingForm();
+    db.pendingReview=Boolean(review);if(!review)runSchedules();if(!await save())return;
+    render();if(review)reviewBook();else if(!db.setup)openingForm();
     navigator.storage?.persist?.().then(v=>{protectedData=v;if(page===7)render()}).catch(()=>{});
   }catch{app.textContent='Không thể mở sổ. Kiểm tra quyền lưu trữ của trình duyệt rồi tải lại trang.';document.querySelector('header').inert=true}
 }
 function hasSamples(book){
-  return Boolean(book.demoBudget||['tx','goals','bills'].some(k=>book[k].some(item=>item.demo)));
+  return Boolean(book.demoBudget||['tx','goals','bills','schedules'].some(k=>book[k]?.some(item=>item.demo===true)));
 }
 function removeSamples(){
-  for(const k of ['tx','goals','bills'])db[k]=db[k].filter(item=>!item.demo);
+  for(const k of ['tx','goals','bills','schedules'])db[k]=db[k].filter(item=>item.demo!==true);
   if(db.demoBudget)delete db.budgets[db.demoBudget];
   delete db.demoBudget;
 }
 function openingForm(){
-  const samples=hasSamples(db);
+
 
   const fields=db.wallets.map((w,i)=>amountField(esc(w),'w'+i)).join('')+field('Thêm ví (tùy chọn)','newWallet','<@ maxlength="80">')+amountField('Số dư ví mới','newBalance');
-  form('Thiết lập sổ của tôi',(samples?'<p>Khi lưu, sổ sẽ bỏ dữ liệu mẫu và giữ các giao dịch bạn tự ghi.</p>':'')+'<p>Nhập số dư ban đầu của từng ví. Sổ sẽ cộng thu và trừ chi đã ghi từ số tiền này.</p>'+fields,d=>{
+  form('Chào bạn! Hãy nhập số tiền bạn đang có','<p>Nhập số dư ban đầu của từng ví. Sổ sẽ cộng thu và trừ chi đã ghi từ số tiền này.</p>'+fields,d=>{
     const amounts=db.wallets.map((w,i)=>Number(d['w'+i].replaceAll('.','')));
     const name=d.newWallet.trim(),extra=Number(d.newBalance.replaceAll('.',''));
     if(![...amounts,extra].every(n=>Number.isSafeInteger(n)&&n>=0)||(!name&&extra)||(name&&db.wallets.includes(name))){notify('Kiểm tra lại tên ví và số dư.');return false}
     if(db.setup&&!confirm('Lưu thay đổi số dư ban đầu cho các ví?'))return false;
-    if(samples)removeSamples();
+
     if(name){db.wallets.push(name);amounts.push(extra)}
     db.openings=Object.fromEntries(db.wallets.map((w,i)=>[w,{openingBalance:amounts[i],date:today}]));db.setup=true;
   },'Lưu số dư ban đầu');
   db.wallets.forEach((w,i)=>formArea.querySelector('[name=w'+i+']').value=fmt(base(w)));formArea.querySelector('[name=newBalance]').value='0';
   if(!db.setup){dlg.querySelector('.close').hidden=true;dlg.oncancel=e=>e.preventDefault();dlg.addEventListener('close',()=>{dlg.querySelector('.close').hidden=false;dlg.oncancel=null},{once:true})}
-  if(!db.setup&&!db.tx.length&&!db.goals.length&&!db.bills.length&&!Object.keys(db.budgets).length)formArea.insertAdjacentHTML('beforeend',btn('Dùng dữ liệu mẫu để xem thử','useDemo()'));
+  if(!db.setup && !db.wallets.some(w=>base(w)))formArea.insertAdjacentHTML('beforeend',btn('Bỏ qua và để 0','skipOpening()'));
 }
-async function useDemo(){demo();db.demoBudget=month+'|*';db.setup=true;dlg.close();if(await save())render()}
+async function skipOpening(){db.setup=true;dlg.close();if(await save())render()}
 const isSalary=t=>t.type==='Thu'&&(t.salary===true||t.cat==='Lương');
 function allowEntry(t,old){
   if(t.date>today){notify('Chọn ngày hôm nay hoặc ngày đã qua.');return false}
@@ -125,7 +122,7 @@ function salaryForm(reminderPeriod=''){
   },'Xác nhận nhận lương');prefillSalary();
 }
 function prefillSalary(){if(db.salary){formArea.querySelector('[name=amount]').value=fmt(db.salary.amount);formArea.querySelector('[name=wallet]').value=db.salary.wallet}}
-function salarySetup(){form('Thiết lập lương',salaryFields()+field('Ngày nhận hằng tháng','day','<@ type="number" required min="1" max="31" value="'+(db.salary?.day||1)+'">'),d=>{db.salary={...d,day:+d.day,from:db.salary?.from||month}});prefillSalary()}
+function salarySetup(){form('Thiết lập lương',salaryFields()+field('Ngày nhận hằng tháng','day','<@ type="number" required min="1" max="31" value="'+(db.salary?.day||1)+'">'),d=>{if(db.salary&&!confirm('Cập nhật thiết lập lương?'))return false;db.salary={...d,day:+d.day,from:db.salary?.from||month}});prefillSalary()}
 function skipSalary(period){db.skippedSalary ||= [];db.skippedSalary.push(period);save();render()}
 function reminders(){
   let html='';
@@ -173,9 +170,8 @@ function statement(){
 }
 async function chooseBackup(){try{const h=await showSaveFilePicker({suggestedName:'soft-red.json'});const tx=storageDB.transaction('books','readwrite');tx.objectStore('books').put(h,'backupHandle');await finished(tx);backupHandle=h;db.lastBackup=stamp();await save();render()}catch(e){if(e.name!=='AbortError')notify('Chưa ghi được tệp. Hãy tải JSON thủ công.')}}
 function ledgerSettings(){
-  return box('Sổ tài chính',btn('Sửa số dư ban đầu','openingForm()')+btn('Thiết lập lương','salarySetup()'))+
+  return box('Sổ tài chính',btn('Sửa số dư ban đầu','openingForm()')+btn('Thiết lập lương','salarySetup()')+(db.salary?btn('Xóa thiết lập lương','clearSalary()'):''))+
     box('Sao lưu sổ','<p>Dữ liệu nằm trong trình duyệt và thiết bị này. Xóa dữ liệu duyệt web, dùng chế độ ẩn danh hoặc đổi máy có thể làm mất sổ. Hãy sao lưu định kỳ.</p><p>'+(protectedData?'Dữ liệu đã được bảo vệ':'Chưa được bảo vệ')+'</p><p>Lần sao lưu gần nhất: '+(db.lastBackup?new Date(db.lastBackup).toLocaleString('vi-VN'):'Chưa sao lưu')+'</p><label>Nhắc sao lưu<select onchange="db.backupDays=+this.value;save();render()">'+[1,7,30,0].map(n=>'<option value="'+n+'" '+(db.backupDays===n?'selected':'')+'>'+(n?n+' ngày':'Tắt')+'</option>').join('')+'</select></label>'+('showSaveFilePicker'in window?btn('Chọn tệp sao lưu tự động','chooseBackup()'):''))+
     box('Xem thử sticker',Object.entries(stickerNames).map(([k,n])=>'<div class="row">'+showSticker(k)+esc(n)+'</div>').join(''))+
     box('Nhật ký thay đổi','<details><summary>Xem lịch sử ('+db.audit.length+')</summary>'+db.audit.slice().reverse().map(e=>'<details><summary>'+esc(e.action)+' · '+esc(e.at)+'</summary><pre>'+esc(JSON.stringify(e.before,null,2))+' → '+esc(JSON.stringify(e.after,null,2))+'</pre></details>').join('')+'</details>');
 }
-startBook();
